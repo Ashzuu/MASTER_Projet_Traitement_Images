@@ -58,6 +58,7 @@ class Visage:
         self.images_sans_detection = 0
         self.nb_detections = 1                       # nombre d'images où il a été vu
         self.rects_yeux = []
+        self.yeux_relatifs = None                    # position des yeux dans le rectangle du visage
 
     def confirme(self):
         """Un visage n'est pris en compte qu'après 3 détections : les fausses détections
@@ -101,6 +102,8 @@ class Detecteur:
         self.sensibilite_sourire = 20         # minNeighbors : plus petit = plus sensible
         self.seuil_mouvement = 0.15           # déplacement (en largeurs de visage) sur 5 images
         self.visages = []
+        self.compteur = 0                     # numéro de l'image analysée
+        self.recherche_complete = True
 
     # ----------------------------------------------------------------------
     def analyser(self, image):
@@ -108,9 +111,17 @@ class Detecteur:
         gris = cv2.equalizeHist(gris)          # moins sensible à l'éclairage
         echelle = min(1.0, self.largeur_detection / gris.shape[1])
         petit = cv2.resize(gris, None, fx=echelle, fy=echelle) if echelle < 1 else gris
-        min_taille = int(0.08 * petit.shape[1])
-        rects = self.cascade_visage.detectMultiScale(petit, 1.15, 5, minSize=(min_taille, min_taille))
-        rects = [np.array(r, dtype=float) / echelle for r in rects]
+        self.compteur += 1
+        # Recherche dans toute l'image une fois sur 8 (ou si aucun visage n'est suivi) ;
+        # sinon seulement autour de la position précédente de chaque visage, avec une
+        # taille proche : environ 8 fois plus rapide.
+        self.recherche_complete = self.compteur % 8 == 0 or not self.visages
+        if self.recherche_complete:
+            min_taille = int(0.08 * petit.shape[1])
+            rects = self.cascade_visage.detectMultiScale(petit, 1.15, 5, minSize=(min_taille, min_taille))
+            rects = [np.array(r, dtype=float) / echelle for r in rects]
+        else:
+            rects = self._rechercher_autour(petit, echelle)
         rects = sorted(rects, key=lambda r: -r[2] * r[3])[:3]   # 3 visages au maximum
 
         self._associer(rects)
@@ -119,6 +130,25 @@ class Detecteur:
             self._sourire(gris, visage)
             self._mouvement(visage)
         return self.visages_confirmes()
+
+    def _rechercher_autour(self, petit, echelle):
+        rects = []
+        H, W = petit.shape
+        for v in self.visages:
+            x, y, w, h = v.rect * echelle
+            x0, y0 = max(int(x - 0.5 * w), 0), max(int(y - 0.5 * h), 0)
+            x1, y1 = min(int(x + 1.5 * w), W), min(int(y + 1.5 * h), H)
+            if x1 - x0 < 20 or y1 - y0 < 20:
+                continue
+            trouves = self.cascade_visage.detectMultiScale(petit[y0:y1, x0:x1], 1.1, 5,
+                                                           minSize=(int(0.7 * w), int(0.7 * w)),
+                                                           maxSize=(int(1.4 * w) + 1, int(1.4 * w) + 1))
+            for r in trouves:
+                r = (np.array(r, dtype=float) + [x0, y0, 0, 0]) / echelle
+                centre = r[:2] + r[2:] / 2
+                if all(np.linalg.norm(centre - (q[:2] + q[2:] / 2)) > 0.3 * q[2] for q in rects):
+                    rects.append(r)                      # pas deux fois le même visage
+        return rects
 
     def visages_confirmes(self):
         return [v for v in self.visages if v.confirme()]
@@ -156,6 +186,12 @@ class Detecteur:
 
     # --- yeux : cherchés dans le haut du visage ---------------------------------
     def _yeux(self, gris, v):
+        if self.compteur % 2 and v.yeux_relatifs is not None:
+            # une image sur deux, on garde la position des yeux dans le rectangle du visage
+            xf, yf, wf, hf = v.rect
+            xg, yg, xd, yd = v.yeux_relatifs
+            v.yeux = lisser(v.yeux, [xf + xg * wf, yf + yg * hf, xf + xd * wf, yf + yd * hf], 0.5)
+            return
         x, y, w, h = v.rect.astype(int)
         y0, y1 = y + int(0.18 * h), y + int(0.58 * h)
         roi = gris[max(y0, 0):max(y1, 0), max(x, 0):max(x + w, 0)]
@@ -179,6 +215,8 @@ class Detecteur:
                     paire = [cg[0], cg[1], cd[0], cd[1]]
         v.yeux_detectes = paire is not None
         cible = paire if paire is not None else estimation
+        xf, yf, wf, hf = v.rect
+        v.yeux_relatifs = [(cible[0] - xf) / wf, (cible[1] - yf) / hf, (cible[2] - xf) / wf, (cible[3] - yf) / hf]
         v.yeux = lisser(v.yeux, cible, 0.5 if paire is not None else 0.25)
         xg, yg, xd, yd = v.yeux
         angle = math.degrees(math.atan2(yd - yg, xd - xg))
