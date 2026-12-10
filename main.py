@@ -8,8 +8,10 @@ def main(path: str = ""):
     _launch(path)
 
 def _launch(path: str):
+    webCamMode = path == ""
+
     # Cas où on veut utiliser la webcam
-    if path == "":
+    if webCamMode:
         cap = cv2.VideoCapture(0)
     # Cas où on veut utiliser une vidéo
     else:
@@ -32,4 +34,4 @@ def show_image(filter: str, frame):
 def _apply_filter(filter: str, frame):
     return frame
 
-main('medias/video1.mp4')
+main('')
