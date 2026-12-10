@@ -1,18 +1,16 @@
 """
 Programme principal du projet
-Auteurs : Valentin, Evan
+Auteurs : Valentin PERROUX, Evan DYNAK
 """
 import cv2
 
 def main():
     cap = cv2.VideoCapture(0)
-
-    isWaitToClose = False
-    while cap.isOpened() or isWaitToClose:
+    while cap.isOpened():
         ret, frame = cap.read()
         if ret:
             frame = cv2.flip(frame, 1)
-            cv2.imshow('frame', frame)
+            cv2.imshow('frame', _apply_filter('', frame))
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
         else:
@@ -20,5 +18,8 @@ def main():
             break
     cap.release()
     cv2.destroyAllWindows()
+
+def _apply_filter(filter: str, frame):
+    return frame
 
 main()
