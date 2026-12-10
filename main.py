@@ -1,7 +1,6 @@
 """
 Programme principal du projet
 Auteurs : Valentin PERROUX, Evan DYNAK
-TEST
 """
 import cv2
 
