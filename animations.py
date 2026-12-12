@@ -1,11 +1,14 @@
+# Projet Traitement d'images - Valentin PERROUX & Evan DYNAK
+# M1 Informatique en alternance - Université Lyon 2
+
 import math
 import random
 import cv2
 
 from incrustation import charger_png, incruster
 
-ANIMATIONS_SOURIRE = ["Neige", "Etoiles", "Coeurs"]
-ANIMATIONS_MOUVEMENT = ["Oiseaux", "Voitures", "Soucoupes"]
+ANIMATIONS_SOURIRE = ["Neige", "Etoiles", "Coeurs", "Pieces"]
+ANIMATIONS_MOUVEMENT = ["Oiseaux", "Voitures", "Soucoupes", "Ballons"]
 
 
 class Animations:
@@ -18,6 +21,8 @@ class Animations:
         self.oiseaux = [charger_png("oiseau_1.png"), charger_png("oiseau_2.png")]
         self.voiture = charger_png("voiture.png")
         self.soucoupe = charger_png("soucoupe.png")
+        self.piece = charger_png("piece_or.png")
+        self.ballons = [charger_png("ballon_" + c + ".png") for c in ("rouge", "bleu", "jaune", "vert")]
 
     def mettre_a_jour(self, image, declencher_sourire, nom_sourire, declencher_mouv, nom_mouv):
         h, w = image.shape[:2]
@@ -45,6 +50,9 @@ class Animations:
             elif nom_mouv == "Voitures":
                 y = random.uniform(0.84, 0.90) * h
                 taille = random.uniform(0.18, 0.24) * w
+            elif nom_mouv == "Ballons":
+                y = random.uniform(0.15, 0.60) * h
+                taille = random.uniform(0.05, 0.07) * w
             else:  # Soucoupes
                 y = random.uniform(0.10, 0.40) * h
                 taille = random.uniform(0.09, 0.13) * w
@@ -65,6 +73,8 @@ class Animations:
                 incruster(image, self.etoile, (px, obj[2]), taille, obj[6])
             elif kind == "Coeurs":
                 incruster(image, self.coeur, (px, obj[2]), taille, 10 * math.sin(self.compteur * 0.1 + phase))
+            elif kind == "Pieces":
+                incruster(image, self.piece, (px, obj[2]), taille)
             if obj[2] - taille < h:
                 restants_tombants.append(obj)
         self.tombants = restants_tombants
@@ -84,6 +94,10 @@ class Animations:
                 py = y + 10.0 * math.sin(self.compteur * 0.15 + phase)
                 angle = 8.0 * math.cos(self.compteur * 0.15 + phase)
                 incruster(image, self.soucoupe, (obj[1], py), taille, angle)
+            elif kind == "Ballons":
+                py = y + 12.0 * math.sin(self.compteur * 0.1 + phase)
+                ballon = self.ballons[int(phase * 10) % 4]   # couleur choisie au hasard
+                incruster(image, ballon, (obj[1], py), taille, 6.0 * math.sin(self.compteur * 0.1 + phase))
             if obj[1] + taille > 0:
                 restants_trav.append(obj)
         self.traversants = restants_trav
