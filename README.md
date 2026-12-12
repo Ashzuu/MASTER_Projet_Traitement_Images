@@ -1,80 +1,50 @@
-# MASTER Projet Traitement d'images
+# Projet Traitement d'Images (M1 Informatique - Lyon 2)
 
-Valentin PERROUX et Evan DYNAK · M1 Informatique en alternance · Université Lyon 2
+Binôme : **Valentin PERROUX** et **Evan DYNAK**
 
-Application de traitement vidéo en temps réel (Python + OpenCV) : détection du visage
-(classifieurs de Haar), filtres, incrustation d'accessoires, animations déclenchées par le
-sourire ou le mouvement de la tête, et un menu pour tout combiner. Deux sources au choix :
-la **webcam en temps réel** ou une **vidéo enregistrée**.
+Application de traitement vidéo en temps réel avec OpenCV (détection de visage par cascades de Haar, filtres, incrustations PNG transparentes, animations interactives et menu). Utilisable sur **Windows, Linux et macOS**.
 
 ## Installation et lancement
 
 ```bash
-pip install -r requirements.txt      # opencv-python, numpy, pillow
-python main.py                       # écran d'accueil : Webcam ou Vidéo enregistrée
-python main.py --webcam              # directement la webcam (numéro 0)
+pip install -r requirements.txt
+python main.py                        # choix entre webcam et video de test
+python main.py --webcam               # lancer directement la webcam
 python main.py --video medias/video1.mp4
 ```
 
-Les images des accessoires sont fournies dans `images/` ; `python generer_images.py` les
-redessine toutes (aucune image téléchargée, aucun `.gif`).
+Dépendances : uniquement `opencv-python` et `numpy` (aucun `.gif`, aucune bibliothèque graphique externe).
 
-## Ce que fait le programme
+## Les 9 fonctionnalités
 
-| Partie du sujet | Réalisation |
-|---|---|
-| Q1 – Flux + détection | Visage, yeux et sourire (Haar), nez et bouche placés à partir des yeux, inclinaison de la tête, mouvement de la tête, lissage, suivi de 3 visages |
-| Q2a – Filtre | 15 filtres avec intensité réglable : sépia, contraste, noir et blanc, négatif, crayon, dessin animé, vintage, thermique, hologramme, bande dessinée, aquarelle, vision nocturne, glitch VHS, rétro 8 bits, photomaton (TD2) |
-| Q2b – Incrustations | 8 accessoires sur le visage et 8 sur les yeux / le nez / la bouche, qui suivent la position, la taille et l'inclinaison de la tête |
-| Q2c – Animations | 13 animations (neige, confettis, pièces d'or, oiseaux, soucoupes, météorites…) déclenchées par le sourire ou le mouvement, qui passent derrière la personne |
-| Q3 – Menu | Panneau à gauche de la vidéo : tout peut être actif en même temps (souris, clavier, flèches) |
+1. **Détection (Debug)** `[1]` / `[D]` : détection du visage, des yeux, du sourire et du mouvement de la tête (cascades de Haar) avec affichage des rectangles.
+2. **Filtres sur l'image entière** `[2]` / `[F]` : Sépia, Contraste, Noir & Blanc, Négatif, Cartoon.
+3. **Incrustation sur le visage** `[3]` / `[V]` : Chapeau, Pirate, Chat, Couronne (suit la position, la taille et l'inclinaison de la tête).
+4. **Incrustation yeux / nez / bouche** `[4]` / `[P]` : Lunettes, Moustache, Nez rouge, Masque héros.
+5. **Animation au sourire (chute)** `[5]` / `[N]` : Neige, Étoiles, Cœurs tombent en arrière-plan quand l'utilisateur sourit.
+6. **Animation au mouvement de tête (traversée)** `[6]` / `[O]` : Oiseaux (2 images PNG alternées), Voitures, Soucoupes traversent de droite à gauche quand la tête bouge.
+7. **Flou arrière-plan (Mode portrait)** `[7]` / `[B]` : floute le fond en gardant la personne nette grâce à un masque simple tête + épaules (qui sert aussi à faire passer les animations derrière la personne).
+8. **Effets sur le visage** `[8]` / `[E]` : Pixelisation, Gros yeux.
+9. **Miroir & Capture photo** `[9]` / `[I]` et `[S]` : effet miroir et sauvegarde d'une capture PNG dans `captures/`.
 
-**Bonus** : 10 univers en un clic (extraterrestre, astronaute, pirate, sorcier, vampire,
-super-héros, cirque, fête, grimaces, arcade rétro), fonds virtuels avec détourage GrabCut et
-parallaxe, pouvoirs (yeux laser, souffle de feu, aura magique, onomatopées, yeux brillants),
-effets sur le visage (grosse tête, gros yeux, pixelisation, peau d'alien, échange de
-visages…), mini-jeu « Attrape les étoiles » joué avec la tête, boutons virtuels activés en
-agitant la main, selfie automatique au sourire, comparaison avant / après, captures de tous
-les masques, enregistrement vidéo et tatouage invisible des captures (TD3).
+## Commandes clavier et souris
 
-## Commandes
+- **Souris dans le menu (à gauche)** : clic gauche sur une ligne = activer / désactiver ; clic sur le nom d'un choix (ou clic droit) = passer au choix suivant.
+- **Clavier** :
+  - `1` à `9` : activer / désactiver les 9 options (fonctionne en QWERTY et AZERTY)
+  - `F`, `V`, `P`, `N`, `O`, `E` : changer le choix (Filtre, Visage, Parties, Sourire, Mouvement, Effet)
+  - `S` : prendre une capture photo (`captures/`)
+  - `A` : tout activer en même temps
+  - `R` : tout désactiver (reset)
+  - `Espace` : déclencher manuellement les animations (pratique pour tester)
+  - `Q` ou `Échap` : quitter
 
-| Touche | Action | Touche | Action |
-|---|---|---|---|
-| `U` | univers suivant | `A` | tout activer / désactiver |
-| `1` | détection (mode débogage) | `Espace` | déclencher sourire + mouvement |
-| `2` / `F` | filtre : activer / suivant | `K` / `L` | seuil du sourire − / + |
-| `3` / `V` | accessoire du visage | `<` / `>` | seuil du mouvement − / + |
-| `4` / `P` | accessoire yeux / nez / bouche | `B` / `X` | capturer le fond vide / l'oublier |
-| `5` / `N` | animation au sourire | `S` | capture d'écran + tous les masques |
-| `6` / `O` | animation quand la tête bouge | `R` | enregistrer la vidéo |
-| `7` / `W` | pouvoir | `M` | fenêtre des masques |
-| `8` / `E` | effet sur le visage | `I` | miroir |
-| `9` / `Z` | fond virtuel | `H` | cacher le menu |
-| `0` | animations derrière la personne | `?` / `F1` | aide |
-| `J` `G` `T` `C` | mini-jeu, boutons virtuels, selfie, avant / après | `Q` / `Échap` | quitter |
+## Structure du projet
 
-Sur un clavier AZERTY, les touches `1` à `0` fonctionnent avec ou sans Maj. Au clavier,
-les flèches `↑ ↓` choisissent une ligne du menu, `← →` changent le choix et `Entrée`
-active ou désactive. À la souris : case = activer, nom = choix suivant, clic droit = choix
-précédent.
-
-## Fichiers
-
-| Fichier | Rôle |
-|---|---|
-| `main.py` | écran d'accueil, fenêtre, souris, clavier, captures, enregistrement |
-| `traitement.py` | chaîne de traitement d'une image (ordre des étapes, masques) |
-| `detection.py` | détection et suivi du visage, des yeux, du sourire, du mouvement |
-| `filtres.py` | filtres sur l'image entière |
-| `incrustation.py` | incrustation des PNG transparents (alpha blending), accessoires |
-| `animations.py` | objets qui tombent ou qui traversent la scène |
-| `personne.py` | masque de la personne (silhouette, GrabCut, différence avec le fond) |
-| `effets.py` | effets sur le visage et fonds virtuels |
-| `pouvoirs.py` | effets lumineux (laser, feu, aura) et onomatopées |
-| `univers.py` | combinaisons prêtes à l'emploi |
-| `jeu.py`, `gestes.py`, `photo.py` | mini-jeu, boutons virtuels, selfie |
-| `tatouage.py` | signature invisible des captures (`python tatouage.py capture.png`) |
-| `menu.py`, `texte.py` | interface et texte avec accents |
-| `generer_images.py` | dessin de toutes les images de `images/` |
-| `demo_automatique.py` | génère la vidéo de démonstration à partir de `medias/video1.mp4` |
+- `main.py` : écran d'accueil, boucle vidéo, clavier/souris et assemblage des traitements
+- `menu.py` : menu interactif OpenCV
+- `detection.py` : détection visage, yeux, sourire, inclinaison et mouvement
+- `filtres.py` : filtres sur l'image entière
+- `incrustation.py` : chargement et incrustation des PNG avec canal alpha et rotation
+- `animations.py` : objets animés en arrière-plan
+- `effets.py` : masque de la personne, flou portrait, pixelisation et gros yeux
