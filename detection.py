@@ -1,3 +1,6 @@
+# Projet Traitement d'images - Valentin PERROUX & Evan DYNAK
+# M1 Informatique en alternance - Université Lyon 2
+
 import math
 import os
 import cv2
@@ -22,14 +25,21 @@ class Detecteur:
         self.cascade_yeux = charger_cascade("haarcascade_eye_tree_eyeglasses.xml")
         self.cascade_sourire = charger_cascade("haarcascade_smile.xml")
         self.visages = []
+        self.compteur = 0
 
     def analyser(self, image):
         gris = cv2.equalizeHist(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY))
         echelle = min(1.0, 480.0 / gris.shape[1])
         petit = cv2.resize(gris, None, fx=echelle, fy=echelle) if echelle < 1 else gris
 
-        rects = self.cascade_visage.detectMultiScale(petit, 1.15, 5, minSize=(45, 45))
-        rects = [np.array(r, dtype=float) / echelle for r in rects]
+        # Recherche dans toute l'image 1 fois sur 8 (ou si aucun visage n'est suivi),
+        # sinon seulement autour des visages deja trouves : beaucoup plus rapide
+        self.compteur += 1
+        if self.compteur % 8 == 0 or not self.visages:
+            rects = self.cascade_visage.detectMultiScale(petit, 1.15, 5, minSize=(45, 45))
+            rects = [np.array(r, dtype=float) / echelle for r in rects]
+        else:
+            rects = self._chercher_autour(petit, echelle)
         rects.sort(key=lambda r: -r[2] * r[3])
 
         # Association simple avec les visages de l'image precedente pour lisser
@@ -74,6 +84,26 @@ class Detecteur:
 
         self.visages = nouveaux
         return self.visages
+
+    def _chercher_autour(self, petit, echelle):
+        rects = []
+        H, W = petit.shape
+        for v in self.visages:
+            x, y, w, h = v["rect"] * echelle
+            x0, y0 = max(0, int(x - w / 2)), max(0, int(y - h / 2))
+            x1, y1 = min(W, int(x + 1.5 * w)), min(H, int(y + 1.5 * h))
+            if x1 - x0 < 20 or y1 - y0 < 20:
+                continue
+            trouves = self.cascade_visage.detectMultiScale(
+                petit[y0:y1, x0:x1], 1.1, 5,
+                minSize=(int(0.7 * w), int(0.7 * w)), maxSize=(int(1.4 * w) + 1, int(1.4 * w) + 1)
+            )
+            for (rx, ry, rw, rh) in trouves:
+                r = np.array([rx + x0, ry + y0, rw, rh], dtype=float) / echelle
+                # pas deux fois le meme visage (si deux zones de recherche se chevauchent)
+                if all(abs(r[0] - q[0]) > 0.3 * q[2] or abs(r[1] - q[1]) > 0.3 * q[3] for q in rects):
+                    rects.append(r)
+        return rects
 
     def _analyser_details(self, gris, v):
         x, y, w, h = v["rect"].astype(int)

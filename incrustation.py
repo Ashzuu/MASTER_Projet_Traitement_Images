@@ -1,3 +1,6 @@
+# Projet Traitement d'images - Valentin PERROUX & Evan DYNAK
+# M1 Informatique en alternance - Université Lyon 2
+
 import os
 import cv2
 import numpy as np
@@ -12,6 +15,8 @@ ACCESSOIRES_VISAGE = [
     ("Pirate", "chapeau_pirate.png", -1.15, 4.4, (0.5, 0.85)),
     ("Chat", "chat.png", 0.58, 4.4, (0.5, 0.58)),
     ("Couronne", "couronne.png", -1.2, 2.9, (0.5, 0.93)),
+    ("Casque", "casque_astronaute.png", 0.3, 6.0, (0.5, 0.5)),
+    ("Fete", "chapeau_fete.png", -1.3, 2.4, (0.5, 0.95)),
 ]
 
 ACCESSOIRES_PARTIES = [
@@ -19,6 +24,7 @@ ACCESSOIRES_PARTIES = [
     ("Moustache", "moustache.png", 0.83, 1.7, (0.5, 0.5)),
     ("Nez rouge", "nez_rouge.png", 0.6, 0.6, (0.5, 0.52)),
     ("Masque heros", "masque_heros.png", 0.0, 2.57, (0.5, 0.52)),
+    ("Cache-oeil", "cache_oeil.png", 0.0, 2.33, (0.5, 0.577)),
 ]
 
 
