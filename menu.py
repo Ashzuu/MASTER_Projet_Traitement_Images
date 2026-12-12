@@ -129,7 +129,7 @@ class Menu:
             f"Visages: {infos['visages']}",
             f"Sourire: {'OUI' if infos['sourire'] else 'non'} | Bouge: {'OUI' if infos['bouge'] else 'non'}",
             "Espace: tester animations",
-            "Clic gauche: on/off | Nom: suivant",
+            "Clic gauche: on/off | Clic droit: suivant",
         ]
         for txt in lignes_info:
             if y + 12 < hauteur:
