@@ -1,6 +1,6 @@
-# Projet Traitement d'Images (M1 Informatique - Lyon 2)
+# Projet Traitement d'Images
 
-Binôme : **Valentin PERROUX** et **Evan DYNAK**
+Binôme : **Valentin PERROUX** et **Evan DYNAK** – M1 Informatique en alternance, Université Lyon 2
 
 Application de traitement vidéo en temps réel avec OpenCV (détection de visage par cascades de Haar, filtres, incrustations PNG transparentes, animations interactives et menu). Utilisable sur **Windows, Linux et macOS**.
 
